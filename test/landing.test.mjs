@@ -1,7 +1,7 @@
-import {test} from 'node:test';
+import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {graphFrame, makeLanes, rainGlyphs, motionAllowed, mountContextField} from '../context-field.mjs';
+import {graphFrame, makeLanes, rainGlyphs, motionAllowed, mountContextField} from '../src/context-field.mjs';
 
 test('graph links stay attached and pointer pull stays local and bounded', () => {
   const w = 1440, h = 690;
@@ -132,12 +132,12 @@ test('mounted canvas redraws on theme change and stops on pause, hidden document
 
 test('landing ships matched CSS/module and links to official installation without promising unavailable files', async () => {
   const p = name => new URL('../'+name,import.meta.url);
-  const html = await readFile(p('index.html'),'utf8');
-  const css = await readFile(p('styles.css'),'utf8');
+  const html = await readFile(p('src/pages/index.astro'),'utf8');
+  const css = await readFile(p('src/styles.css'),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
   for (const m of html.matchAll(/\b(?:href="#|aria-labelledby="|data-copy=")([^"]+)"/g)) assert.ok(ids.includes(m[1]),m[1]);
-  assert.match(html,/<a class="github" href="https:\/\/github\.com\/pyrlyn\/rtok">GitHub<\/a>/);
+  assert.match(html,/<a class="github justify-self-center" href="https:\/\/github\.com\/pyrlyn\/rtok">GitHub<\/a>/);
   assert.match(html,/https:\/\/pyrlyn\.dev\/rtok\//);
   assert.match(html,/href="https:\/\/pyrlyn\.dev\/">Built by Pyrlyn/);
   assert.match(html,/brew install pyrlyn\/tap\/rtok/);
@@ -147,5 +147,5 @@ test('landing ships matched CSS/module and links to official installation withou
   assert.doesNotMatch(html,/href="[^"]+releases\/[^"]+\.(?:exe|deb|rpm)/);
   assert.match(css,/data-theme=dark/);
   assert.match(css,/max-width:36rem/);
-  for (const name of ['main.mjs','assets/logo.svg','assets/logo-dark.svg','assets/favicon.svg']) await readFile(p(name));
+  for (const name of ['src/main.mjs','public/assets/logo.svg','public/assets/logo-dark.svg','public/assets/favicon.svg']) await readFile(p(name));
 });
