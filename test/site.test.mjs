@@ -1,9 +1,10 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { siteUrl } from '../src/lib/site-url.mjs';
 
@@ -22,7 +23,7 @@ test('static preview stays unindexed and the production SEO files match the veri
   try {
     for (const site of ['', 'https://rtok.example']) {
       const out = join(root,site ? 'production' : 'preview');
-      const run = spawnSync(process.execPath,[process.env.npm_execpath,'run','build','--','--outDir',out],{
+      const run = spawnSync(process.execPath,[fileURLToPath(new URL('../node_modules/astro/bin/astro.mjs',import.meta.url)),'build','--outDir',out],{
         encoding:'utf8', env:{...process.env,SITE_URL:site,ASTRO_TELEMETRY_DISABLED:'1'}
       });
       assert.equal(run.status,0,(run.stdout ?? '')+'\n'+(run.stderr ?? ''));

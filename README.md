@@ -19,10 +19,13 @@ Requires Node 22.23.4 or later. [Astro](https://docs.astro.build/en/guides/styli
 npm ci
 npm run dev
 npm test
-npm run test:site
+npx playwright install chromium
+npm run test:e2e
 npm run build
 npm run preview
 ```
+
+Vitest checks the animation model, page contracts, and preview vs. production SEO output. Playwright serves an independent static build and checks the actual browser, including no-JavaScript navigation, reduced motion, theme persistence and the copy action. The clipboard is stubbed so the tests never touch your system clipboard.
 
 Publish only the contents of `dist/` at the root of a static host, not the source or npm dependencies. Set `SITE_URL` to the final HTTPS origin of the **landing page** for the production build. For example, `SITE_URL=https://rtok.example npm run build` illustrates the format only; do not deploy using that hostname. This setting controls canonical, social metadata, sitemap and its robots.txt entry. An unset setting produces a `noindex, nofollow` preview without a canonical or sitemap. Crawlers may read the preview HTML and observe its noindex directive, so robots.txt does not disallow the preview.
 

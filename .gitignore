@@ -4,3 +4,5 @@ dist/
 .astro-sites/
 .env*
 !.env.example
+test-results/
+playwright-report/
