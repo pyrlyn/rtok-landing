@@ -130,7 +130,7 @@ test('mounted canvas redraws on theme change and stops on pause, hidden document
   }
 });
 
-test('landing ships matched CSS/module and links to official installation without promising unavailable files', async () => {
+test('landing ships matched CSS/module and links to official installation', async () => {
   const p = name => new URL('../'+name,import.meta.url);
   const html = await readFile(p('src/pages/index.astro'),'utf8');
   const css = await readFile(p('src/styles.css'),'utf8');
@@ -141,9 +141,10 @@ test('landing ships matched CSS/module and links to official installation withou
   assert.match(html,/https:\/\/pyrlyn\.dev\/rtok\//);
   assert.match(html,/href="https:\/\/pyrlyn\.dev\/">Built by Pyrlyn/);
   assert.match(html,/brew install pyrlyn\/tap\/rtok/);
-  assert.match(html,/v0\.20\.1-macosArm64\.tar\.gz/);
-  assert.match(html,/v0\.20\.1-linuxX64\.tar\.gz/);
-  assert.match(html,/does not include Windows binaries or Linux \.deb\/\.rpm packages/);
+  for (const name of ['src/pages/index.astro','README.md']) {
+    assert.doesNotMatch(await readFile(p(name),'utf8'),/(?:\bv|@)\d+\.\d+/,name+' takes the release version from src/lib/release.mjs');
+  }
+  assert.doesNotMatch(html,/\bnpm\b/);
   assert.doesNotMatch(html,/href="[^"]+releases\/[^"]+\.(?:exe|deb|rpm)/);
   assert.match(css,/data-theme=dark/);
   assert.match(css,/max-width:36rem/);

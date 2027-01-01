@@ -1,4 +1,5 @@
 ---
+import { files, miseUse, version } from '../lib/release.mjs';
 import '../styles.css';
 import { themeScript } from '../lib/theme.mjs';
 
@@ -110,13 +111,16 @@ Exit code: 1</code></pre></div>
 <section id="install" class="section alt" aria-labelledby="install-title"><div class="shell">
   <div class="section-head"><p class="overline">Quick start</p><h2 id="install-title">Install a prebuilt release.</h2><p>Choose the build for your operating system. No source checkout or compile step is needed.</p></div>
   <div class="install-grid grid gap-4 min-[36.01rem]:grid-cols-2">
+    <article class="install-card"><h3>Install script</h3><p>Apple Silicon macOS, Linux x86‑64 and Windows x86‑64. Checks the archive and needs no administrator rights.</p><details><summary>macOS and Linux</summary><pre><code id="script-posix">curl -fsSL https://rtok.dev/install.sh | bash</code></pre><button class="copy" type="button" data-copy="script-posix" hidden>Copy shell command</button></details><details><summary>Windows · PowerShell 5.1 or later</summary><pre><code id="script-windows">irm https://rtok.dev/install.ps1 | iex
+rtok --version</code></pre><button class="copy" type="button" data-copy="script-windows" hidden>Copy PowerShell commands</button></details><a href="https://github.com/pyrlyn/rtok/blob/main/docs/install-posix.md">macOS and Linux guide</a> · <a href="https://github.com/pyrlyn/rtok/blob/main/docs/install-windows.md">Windows guide</a></article>
     <article class="install-card"><h3>Homebrew</h3><p>Apple Silicon macOS and Linux x86‑64</p><pre><code id="brew-command">brew tap pyrlyn/tap
 brew install pyrlyn/tap/rtok
 rtok --version</code></pre><button class="copy" type="button" data-copy="brew-command" hidden>Copy Homebrew commands</button></article>
-    <article class="install-card"><h3>mise</h3><p>Apple Silicon macOS and Linux x86‑64</p><details><summary>Mac · Apple Silicon</summary><pre><code id="mise-mac">mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.20.1-macosArm64.tar.gz]@0.20.1'
-mise exec -- rtok --version</code></pre><button class="copy" type="button" data-copy="mise-mac" hidden>Copy macOS commands</button></details><details><summary>Linux · x86‑64</summary><pre><code id="mise-linux">mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.20.1-linuxX64.tar.gz]@0.20.1'
+    <article class="install-card"><h3>mise</h3><p>Apple Silicon macOS and Linux x86‑64</p><details><summary>Mac · Apple Silicon</summary><pre><code id="mise-mac">{miseUse(files.macos)}
+mise exec -- rtok --version</code></pre><button class="copy" type="button" data-copy="mise-mac" hidden>Copy macOS commands</button></details><details><summary>Linux · x86‑64</summary><pre><code id="mise-linux">{miseUse(files.linux)}
 mise exec -- rtok --version</code></pre><button class="copy" type="button" data-copy="mise-linux" hidden>Copy Linux commands</button></details><a href="https://github.com/pyrlyn/rtok/blob/main/docs/mise-install.md">mise installation guide</a></article>
-    <article class="install-card wide"><div><h3>Release files</h3><p>The current stable release, v0.20.1, has macOS Arm64 and Linux x86‑64 archives with SHA256SUMS. It does not include Windows binaries or Linux .deb/.rpm packages.</p></div><a class="button secondary" href="https://github.com/pyrlyn/rtok/releases/latest">View latest release</a></article>
+    <article class="install-card"><h3>Linux packages</h3><p>x86‑64. Download the package and check it against SHA256SUMS first.</p><details><summary>Debian and Ubuntu · .deb</summary><pre><code id="package-deb">sudo apt install ./{files.deb}</code></pre><button class="copy" type="button" data-copy="package-deb" hidden>Copy apt command</button></details><details><summary>Fedora · .rpm</summary><pre><code id="package-rpm">sudo dnf install ./{files.rpm}</code></pre><button class="copy" type="button" data-copy="package-rpm" hidden>Copy dnf command</button></details><a href="https://github.com/pyrlyn/rtok/blob/main/docs/Usage.md#linux-packages">Linux package guide</a></article>
+    <article class="install-card wide"><div><h3>Release files</h3><p>The stable release v{version} has archives for macOS Arm64, Linux x86‑64 and Windows x86‑64, .deb and .rpm packages for Linux x86‑64, and SHA256SUMS.</p></div><a class="button secondary" href="https://github.com/pyrlyn/rtok/releases/latest">View latest release</a></article>
   </div>
   <p class="copy-status" role="status" aria-live="polite" id="copy-status"></p>
 </div></section>

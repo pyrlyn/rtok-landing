@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
+import { files, version } from '../src/lib/release.mjs';
 import { siteUrl } from '../src/lib/site-url.mjs';
 import { themeKey } from '../src/lib/theme.mjs';
 
@@ -52,6 +53,15 @@ test('static preview stays unindexed and the production SEO files match the veri
       assert.match(html,/Fewer tokens across your AI coding workflow\./);
       assert.match(html,/gives agents targeted code reads through MCP/);
       assert.match(html,/brew install pyrlyn\/tap\/rtok/);
+      const install = html.slice(html.indexOf('id="install"')).replaceAll('&#39;',"'");
+      for (const archive of [files.macos,files.linux]) {
+        assert.ok(install.includes(`mise use 'github:pyrlyn/rtok[asset_pattern=${archive}]@${version}'\n`),archive);
+      }
+      assert.ok(install.includes(`sudo apt install ./${files.deb}`));
+      assert.ok(install.includes(`sudo dnf install ./${files.rpm}`));
+      assert.match(install,/curl -fsSL https:\/\/rtok\.dev\/install\.sh \| bash/);
+      assert.match(install,/irm https:\/\/rtok\.dev\/install\.ps1 \| iex/);
+      assert.ok(install.includes(`The stable release v${version} has archives for macOS Arm64, Linux x86‑64 and Windows x86‑64, .deb and .rpm packages`));
       assert.match(html,/Built by Pyrlyn/);
       assert.doesNotMatch(html,/<astro-island/);
       const inline = html.match(/<script>(.*?)<\/script>/s);
