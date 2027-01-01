@@ -1,4 +1,5 @@
 import {mountContextField} from './context-field.mjs';
+import {themeKey} from './lib/theme.mjs';
 
 const root = document.documentElement;
 const theme = document.querySelector('#theme');
@@ -8,11 +9,11 @@ const applyTheme = value => {
   theme.value = root.dataset.theme || 'system';
   document.dispatchEvent(new Event('rtok-theme-change'));
 };
-try { applyTheme(localStorage.getItem('rtok-site-theme')); } catch { applyTheme(null); }
+try { applyTheme(localStorage.getItem(themeKey)); } catch { applyTheme(null); }
 theme.closest('label').hidden = false;
 theme.addEventListener('change',() => {
   applyTheme(theme.value);
-  try { localStorage.setItem('rtok-site-theme',theme.value); } catch {}
+  try { localStorage.setItem(themeKey,theme.value); } catch {}
 });
 
 const field = document.querySelector('[data-context-field]');

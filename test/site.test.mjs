@@ -5,18 +5,35 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { siteUrl } from '../src/lib/site-url.mjs';
+import { themeKey } from '../src/lib/theme.mjs';
 
 test('SEO origin rejects preview hosts and malformed/path-based configuration', () => {
   assert.equal(siteUrl('  '),undefined);
   assert.equal(siteUrl('https://rtok.example'),'https://rtok.example/');
   for (const bad of ['http://rtok.example','https://localhost','https://127.0.0.1',
                      'https://someone@rtok.example','https://rtok.example/a','https://rtok.example/?x=1',
-                     'https://rtok.example:5432','https://rtok.example/#hero']) {
-    assert.throws(() => siteUrl(bad),/final public HTTPS origin/);
+                     'https://rtok.example:5432','https://rtok.example/#hero',
+                     'https://127.0.0.2','https://127.1','https://10.0.0.5','https://192.168.1.10',
+                     'https://169.254.0.1','https://203.0.113.7','https://[::1]','https://[fd00::1]',
+                     'https://rtok.local','https://rtok.localhost','https://rtok.example.',
+                     'https://127.0.0.1.']) {
+    assert.throws(() => siteUrl(bad),/final public HTTPS origin/,bad);
   }
 });
+
+function themeAfter(script,saved) {
+  const dataset = {};
+  const getItem = key => {
+    assert.equal(key,themeKey);
+    if (saved instanceof Error) throw saved;
+    return saved;
+  };
+  runInNewContext(script,{document:{documentElement:{dataset}},localStorage:{getItem}});
+  return dataset.theme;
+}
 
 test('static preview stays unindexed and the production SEO files match the verified build setting', async () => {
   const root = await mkdtemp(join(tmpdir(),'rtok-astro-test-'));
@@ -37,6 +54,14 @@ test('static preview stays unindexed and the production SEO files match the veri
       assert.match(html,/brew install pyrlyn\/tap\/rtok/);
       assert.match(html,/Built by Pyrlyn/);
       assert.doesNotMatch(html,/<astro-island/);
+      const inline = html.match(/<script>(.*?)<\/script>/s);
+      assert.ok(inline,'the page has an inline theme script');
+      assert.ok(inline.index < html.search(/<link[^>]+rel="stylesheet"/),'the saved theme is set before the stylesheet');
+      assert.equal(themeAfter(inline[1],'dark'),'dark');
+      assert.equal(themeAfter(inline[1],'light'),'light');
+      assert.equal(themeAfter(inline[1],null),undefined);
+      assert.equal(themeAfter(inline[1],'sepia'),undefined);
+      assert.equal(themeAfter(inline[1],new Error('storage is blocked')),undefined);
       const artifacts = await readdir(join(out,'_astro'));
       assert.equal(artifacts.filter(x => x.endsWith('.js')).length, 1);
       assert.ok(artifacts.some(x => x.endsWith('.css')));

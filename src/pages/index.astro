@@ -1,5 +1,6 @@
 ---
 import '../styles.css';
+import { themeScript } from '../lib/theme.mjs';
 
 const title = 'RTOK: less tool output for AI coding agents';
 const description = 'Spend fewer tokens on logs, code reads and tool results with RTOK’s CLI, MCP server and model API proxy.';
@@ -21,6 +22,7 @@ const jsonLd = canonical && JSON.stringify({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script is:inline set:html={themeScript}></script>
 <meta name="description" content={description}>
 <title>{title}</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
