@@ -1,4 +1,4 @@
-# RTOK landing
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> RTOK landing</h1>
 
 Standalone source for the [RTOK](https://github.com/pyrlyn/rtok) Context Pipeline landing page. See [pyrlyn.dev/rtok](https://pyrlyn.dev/rtok/) for the product page.
 
