@@ -55,6 +55,14 @@ test('theme persists and the backdrop can be paused', async ({ page }) => {
   await expect(page.getByRole('button',{name:'Pause motion'})).toBeVisible();
 });
 
+test('a saved theme is set before the page script runs', async ({ page }) => {
+  await page.emulateMedia({colorScheme:'light'});
+  await page.addInitScript(() => localStorage.setItem('rtok-site-theme','dark'));
+  await page.route('**/_astro/*.js',route => route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
+});
+
 test('copy sends the published Homebrew instructions to the clipboard', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator,'clipboard',{value:{
